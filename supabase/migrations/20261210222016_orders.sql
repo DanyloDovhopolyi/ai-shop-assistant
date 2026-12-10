@@ -1,6 +1,3 @@
--- Not applied yet: apply through the Supabase MCP server or the SQL editor, then
--- keep this file's version in the header like the other migrations.
-
 -- One row per paid Checkout Session. The session id is the primary key, which is
 -- what makes recording idempotent: a second attempt for the same payment (a
 -- webhook retry, or the success page racing the webhook) hits a unique violation

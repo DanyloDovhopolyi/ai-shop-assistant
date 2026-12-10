@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { confirmCheckout } from "@/features/checkout/server";
@@ -28,7 +29,10 @@ export default function CheckoutSuccessPage({
 async function Confirmation({
   searchParams,
 }: Pick<PageProps<"/checkout/success">, "searchParams">) {
-  // Request data first: the page is never prerendered, so the build calls no API.
+  // Opt into request time before anything reads the clock: the Stripe SDK calls
+  // `Date.now()`, which Cache Components forbids while prerendering. This also
+  // guarantees the build never calls the Stripe API for this page.
+  await connection();
   const { session_id } = await searchParams;
   const sessionId = typeof session_id === "string" ? session_id : undefined;
   if (sessionId === undefined) return <Unknown />;
