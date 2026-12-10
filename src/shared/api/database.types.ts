@@ -19,6 +19,33 @@ export interface Database {
   };
   public: {
     Tables: {
+      orders: {
+        Row: {
+          amount_total: number;
+          created_at: string;
+          currency: string;
+          product_id: number;
+          quantity: number;
+          stripe_session_id: string;
+        };
+        Insert: {
+          amount_total: number;
+          created_at?: string;
+          currency: string;
+          product_id: number;
+          quantity: number;
+          stripe_session_id: string;
+        };
+        Update: {
+          amount_total?: number;
+          created_at?: string;
+          currency?: string;
+          product_id?: number;
+          quantity?: number;
+          stripe_session_id?: string;
+        };
+        Relationships: [];
+      };
       product_embeddings: {
         Row: {
           content: string;

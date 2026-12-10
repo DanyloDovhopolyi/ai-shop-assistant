@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 
 import {
   Card,
@@ -19,12 +20,15 @@ export interface ProductCardProps {
   readonly product: Product;
   readonly imageLoading?: "eager" | "lazy";
   readonly highPriority?: boolean;
+  /** Something to do with the product, e.g. a buy button. The card does not know what. */
+  readonly action?: ReactNode;
 }
 
 export function ProductCard({
   product,
   imageLoading = "lazy",
   highPriority = false,
+  action,
 }: ProductCardProps) {
   const titleId = `product-${String(product.id)}-title`;
   return (
@@ -60,6 +64,7 @@ export function ProductCard({
             ★ {product.rating.toFixed(1)}
           </span>
         </CardFooter>
+        {action}
       </Card>
     </article>
   );

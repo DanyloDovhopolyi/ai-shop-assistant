@@ -18,6 +18,17 @@ const SupabaseEnvSchema = z.object({
 
 export type SupabaseEnv = z.infer<typeof SupabaseEnvSchema>;
 
+/** Demo payments are optional: without these, only checkout fails. Test-mode keys only. */
+const StripeEnvSchema = z.object({
+  STRIPE_SECRET_KEY: z.string().startsWith("sk_test_", {
+    error:
+      "must be a Stripe test-mode key (sk_test_...): this shop takes no real payments",
+  }),
+  STRIPE_WEBHOOK_SECRET: z.string().startsWith("whsec_"),
+});
+
+export type StripeEnv = z.infer<typeof StripeEnvSchema>;
+
 export class ConfigError extends AppError {
   readonly kind = "config";
 }
@@ -36,6 +47,12 @@ export function getSupabaseEnv(
   source: Record<string, string | undefined> = process.env,
 ): SupabaseEnv {
   return parseEnv(SupabaseEnvSchema, source);
+}
+
+export function getStripeEnv(
+  source: Record<string, string | undefined> = process.env,
+): StripeEnv {
+  return parseEnv(StripeEnvSchema, source);
 }
 
 function parseEnv<T>(

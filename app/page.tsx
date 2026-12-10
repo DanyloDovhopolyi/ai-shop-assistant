@@ -7,6 +7,7 @@ import {
   ProductGrid,
   ProductGridSkeleton,
 } from "@/entities/product";
+import { BuyButton } from "@/features/checkout";
 import {
   CATALOG_PAGE_SIZE,
   CatalogPagination,
@@ -35,6 +36,9 @@ export default function CatalogPage({ searchParams }: PageProps<"/">) {
           <span className="text-base font-semibold tracking-tight">
             AI Shop Assistant
           </span>
+          <Badge variant="secondary" className="ml-3 font-normal">
+            Demo payments · test card 4242 4242 4242 4242
+          </Badge>
         </div>
       </header>
       <div className="mx-auto grid w-full max-w-[88rem] flex-1 gap-8 px-4 pt-6 pb-28 sm:px-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:px-8 lg:pb-10">
@@ -146,7 +150,17 @@ async function FilteredCatalog({
               {results.firstIndex + results.items.length} of {results.total}{" "}
               products
             </p>
-            <ProductGrid products={results.items} />
+            <ProductGrid
+              products={results.items}
+              renderAction={(product) => (
+                <div className="pb-1">
+                  <BuyButton
+                    productId={product.id}
+                    productTitle={product.title}
+                  />
+                </div>
+              )}
+            />
             <CatalogPagination
               filters={filters}
               page={results.page}

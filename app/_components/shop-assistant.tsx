@@ -4,7 +4,8 @@ import { MessageCircleIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import type { ProductFilters } from "@/entities/product";
-import { ChatPanel } from "@/features/ai-chat";
+import { ChatPanel, ProductActionProvider } from "@/features/ai-chat";
+import { BuyButton } from "@/features/checkout";
 import { useFiltersNavigation } from "@/features/product-filters";
 import { cn } from "@/shared/lib";
 
@@ -78,16 +79,22 @@ export function ShopAssistant() {
           !open && "max-lg:invisible max-lg:translate-y-full",
         )}
       >
-        <ChatPanel
-          onFiltersApplied={onFiltersApplied}
-          onSearchInstead={(query) => {
-            searchFor(query);
-            setOpen(false);
-          }}
-          onClose={() => {
-            setOpen(false);
-          }}
-        />
+        <ProductActionProvider
+          value={(product) => (
+            <BuyButton productId={product.id} productTitle={product.title} />
+          )}
+        >
+          <ChatPanel
+            onFiltersApplied={onFiltersApplied}
+            onSearchInstead={(query) => {
+              searchFor(query);
+              setOpen(false);
+            }}
+            onClose={() => {
+              setOpen(false);
+            }}
+          />
+        </ProductActionProvider>
       </div>
     </>
   );

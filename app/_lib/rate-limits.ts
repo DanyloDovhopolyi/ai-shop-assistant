@@ -16,3 +16,9 @@ export const searchRateLimiter = createInMemoryRateLimiter({
   limit: 60,
   windowMs: 60_000,
 });
+
+/** Each checkout request creates a session at Stripe; people start few of them. */
+export const checkoutRateLimiter = createInMemoryRateLimiter({
+  limit: 10,
+  windowMs: 60_000,
+});
