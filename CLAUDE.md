@@ -6,7 +6,7 @@ Portfolio project. Goal: show AI integration (tool calling, generative UI, RAG) 
 
 ## Product
 
-Minimal shop: no auth, cart, or payments. A product catalog page with an AI chat beside it. The user writes in plain language ("headphones under $100, best rated first") and the bot filters and sorts the catalog.
+Minimal shop: no auth or cart. A product catalog page with an AI chat beside it. The user writes in plain language ("headphones under $100, best rated first") and the bot filters and sorts the catalog. Payments are a demo: Stripe Checkout in test mode, buy one product at a time, no real money.
 
 ## Stack
 
@@ -29,6 +29,7 @@ Read `docs/ARCHITECTURE.md` before writing or changing any code. It defines the 
 4. **Semantic search**: embeddings of product descriptions + pgvector (Supabase or Neon) for queries like "winter gift"; search suggestions while typing via TanStack Query (debounce, cancellation, `keepPreviousData`).
 5. **Under-the-hood panel**: tool called, its input, tokens, latency.
 6. **Production hardening**: keyword-search fallback when the LLM is down, caching, rate limit, prompt-injection guard (bot answers only about products), evals in CI (query → expected filters).
+7. **Demo payments (Stripe, test mode)**: "Buy" on catalog and chat cards opens Stripe Checkout; the server prices the order from the catalog (never from the client). A signed webhook and the success page both record the order through one idempotent function (`orders` table in Supabase). `PaymentGateway` / `OrderStore` ports with Stripe, Supabase, and in-memory adapters; rate-limited checkout route; tested with MSW and a Playwright run against Stripe test mode.
 
 ## Workflow
 

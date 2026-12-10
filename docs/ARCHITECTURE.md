@@ -9,7 +9,7 @@ Rules for all code in this repo. Rationale for non-obvious decisions lives in `d
 ```
 app/        Next.js routing only. Pages compose features; route handlers delegate.
 src/
-  features/ product-filters, ai-chat, semantic-search
+  features/ product-filters, ai-chat, semantic-search, checkout
   entities/ product
   shared/   api (http), config (env), lib, ui
 ```
@@ -77,6 +77,15 @@ Goal: replacing any adapter (data source, LLM provider, search engine) changes o
 - `ProductSearch` port: free-text query to ranked products. Adapters: pgvector (semantic) and keyword search; both pass `describeProductSearchContract`. `withFallback(semantic, keywords)` answers from keywords when the embedding model or the database fails, so search never goes down with the AI. The relevance cut-off (`relevantHits`) wraps the semantic adapter only: keyword scores use another scale.
 - When the chat model fails, the error offers "Search the catalog instead" with the user's words, which runs without the language model.
 - Embeddings are injected as functions (`EmbedQuery`, `EmbedDocuments`); `createGeminiEmbeddings` is the only code that knows the embedding model.
+
+## Payments (Stripe, test mode)
+
+- `features/checkout` has two entry points: `index.ts` is safe for browser code (the buy button, schemas); `server.ts` starts with `import "server-only"` and exports adapters and handlers. Importing the Stripe SDK through a client-safe barrel put 360 KB into the client bundle (its `sideEffects` is not `false`, so it is not tree-shaken), and `server-only` turns that mistake into a build error.
+- The browser names a product and a quantity, never a price: `buildCheckoutLine` prices from the catalog.
+- `PaymentGateway` (Stripe, in-memory) and `OrderStore` (Supabase, in-memory) are ports with contract suites. Only `stripe-payment-gateway.ts` imports the SDK. It uses the fetch HTTP client, so tests intercept it with MSW.
+- An order comes into being in one place, `recordPayment`, and recording is idempotent (the session id is the primary key). The webhook and the success page both call it, in any order and any number of times. Webhooks verify the signature over the raw body; unverifiable deliveries get `400`, storage failures `500` (Stripe retries), duplicates `200`.
+- Stripe retries share one idempotency key (the SDK generates it), so a retried "create session" cannot create two sessions.
+- Env: `getStripeEnv` accepts only `sk_test_` keys. Payment routes answer `503` without settings, like the chat.
 
 ## Database (Supabase)
 
