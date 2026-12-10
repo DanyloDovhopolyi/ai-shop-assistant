@@ -72,4 +72,27 @@ describe("BuyButton", () => {
     ).toBeEnabled();
     expect(onRedirect).not.toHaveBeenCalled();
   });
+
+  it("never navigates to a URL that is not https", async () => {
+    server.use(
+      http.post("/api/checkout", () =>
+        HttpResponse.json({ url: "javascript:alert(1)" }),
+      ),
+    );
+    const onRedirect = vi.fn();
+    renderWithQuery(
+      <BuyButton
+        productId={productId}
+        productTitle="Headphones"
+        onRedirect={onRedirect}
+      />,
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Buy Headphones" }),
+    );
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(onRedirect).not.toHaveBeenCalled();
+  });
 });

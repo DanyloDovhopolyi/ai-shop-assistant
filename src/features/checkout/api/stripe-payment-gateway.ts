@@ -17,6 +17,16 @@ const REQUEST_TIMEOUT_MS = 10_000;
 /** Session ids look like `cs_test_a1B2…`; anything else cannot exist and never reaches the API. */
 const SESSION_ID = /^cs_(?:test|live)_[A-Za-z0-9]+$/;
 
+/**
+ * Events that carry a session whose payment may now be settled: card payments
+ * complete at once, delayed methods (bank debits) settle later and announce it
+ * with the async event. Either way `payment_status` says whether it is paid.
+ */
+const SETTLEMENT_EVENTS = new Set<string>([
+  "checkout.session.completed",
+  "checkout.session.async_payment_succeeded",
+]);
+
 /** The part of a Stripe Checkout Session this shop reads, validated at the boundary. */
 const StripeSessionSchema = z.object({
   id: z.string(),
@@ -148,7 +158,7 @@ export function createStripePaymentGateway({
           cause: error,
         });
       }
-      if (event.type !== "checkout.session.completed") {
+      if (!SETTLEMENT_EVENTS.has(event.type)) {
         return { type: "ignored", eventType: event.type };
       }
       // A session created elsewhere in the same Stripe account has no metadata

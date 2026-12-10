@@ -20,8 +20,13 @@ export const CheckoutRequestSchema = z.object({
 });
 export type CheckoutRequest = z.infer<typeof CheckoutRequestSchema>;
 
-/** The checkout route's answer: where to send the buyer. */
-export const CheckoutResponseSchema = z.object({ url: z.url() });
+/**
+ * The checkout route's answer: where to send the buyer. Only https: the browser
+ * navigates to this value, and `javascript:` is a valid URL too.
+ */
+export const CheckoutResponseSchema = z.object({
+  url: z.url({ protocol: /^https$/ }),
+});
 
 /** What the payment provider is asked to charge for. Amounts are integer cents. */
 export interface CheckoutLine {

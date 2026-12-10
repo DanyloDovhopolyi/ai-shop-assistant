@@ -188,6 +188,18 @@ describe("Stripe payment gateway", () => {
       );
     });
 
+    it("also reads the event that announces a delayed payment finally settled", () => {
+      const payload = event(
+        "checkout.session.async_payment_succeeded",
+        stripeSession({ payment_status: "paid" }),
+      );
+
+      expect(gateway().parseWebhook(payload, signed(payload))).toMatchObject({
+        type: "checkout-completed",
+        session: { id: "cs_test_a1", paymentStatus: "paid" },
+      });
+    });
+
     it("acknowledges events it does not act on", () => {
       const payload = event("charge.refunded", { id: "ch_1" });
 
