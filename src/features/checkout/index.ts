@@ -1,23 +1,8 @@
-export { createCheckoutHandler } from "./api/checkout-handler";
-export { createInMemoryOrderStore } from "./api/in-memory-order-store";
-export { createInMemoryPaymentGateway } from "./api/in-memory-payment-gateway";
-export { createStripePaymentGateway } from "./api/stripe-payment-gateway";
+// Client-safe entry: what browser code may import. Server adapters live in
+// `server.ts`, so the Stripe SDK can never end up in a client bundle.
 export {
-  type CheckoutRequest,
-  CheckoutRequestSchema,
+  CheckoutResponseSchema,
   MAX_QUANTITY,
+  type CheckoutRequest,
 } from "./model/checkout";
-export type { Order, OrderStore } from "./model/order-store";
-export {
-  type CheckoutSession,
-  InvalidWebhookError,
-  PaymentError,
-  type PaymentEvent,
-  type PaymentGateway,
-  SessionNotFoundError,
-} from "./model/payment-gateway";
-export {
-  handlePaymentEvent,
-  type PaymentOutcome,
-  recordPayment,
-} from "./model/record-payment";
+export { BuyButton, type BuyButtonProps } from "./ui/buy-button";

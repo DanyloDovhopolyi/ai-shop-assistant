@@ -1,5 +1,8 @@
+"use client";
+
 import { Card } from "@/shared/ui/card";
 
+import { useProductAction } from "./product-action";
 import { ProductPhoto } from "./product-photo";
 import { usd } from "./usd";
 import type { ProductPreview } from "../model/filter-result";
@@ -14,6 +17,7 @@ export function ProductPreviewCard({
 }: {
   readonly product: ProductPreview;
 }) {
+  const action = useProductAction()?.(product);
   return (
     <article aria-label={product.title} className="h-full">
       <Card size="sm" className="h-full w-32 shrink-0 gap-0 py-0">
@@ -29,6 +33,7 @@ export function ProductPreviewCard({
             </span>
           </div>
         </div>
+        {action && <div className="border-t p-1.5">{action}</div>}
       </Card>
     </article>
   );

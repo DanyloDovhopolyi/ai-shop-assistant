@@ -1,5 +1,5 @@
 import type { ProductCatalog } from "@/entities/product";
-import { createCheckoutHandler } from "@/features/checkout";
+import { createCheckoutHandler } from "@/features/checkout/server";
 import { withRateLimit } from "@/shared/api";
 import { ConfigError } from "@/shared/config";
 

@@ -3,7 +3,7 @@ import "server-only";
 import {
   createStripePaymentGateway,
   type PaymentGateway,
-} from "@/features/checkout";
+} from "@/features/checkout/server";
 import { getStripeEnv } from "@/shared/config";
 
 let gateway: PaymentGateway | undefined;

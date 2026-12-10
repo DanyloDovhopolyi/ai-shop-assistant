@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { ProductCard } from "./product-card";
@@ -16,8 +18,11 @@ const gridClassName =
 
 export function ProductGrid({
   products,
+  renderAction,
 }: {
   readonly products: readonly Product[];
+  /** Builds the action shown on each card; the grid stays ignorant of what it is. */
+  readonly renderAction?: (product: Product) => ReactNode;
 }) {
   return (
     <ul aria-label="Products" className={gridClassName}>
@@ -27,6 +32,7 @@ export function ProductGrid({
             product={product}
             imageLoading={index < EAGER_IMAGES ? "eager" : "lazy"}
             highPriority={index < HIGH_PRIORITY_IMAGES}
+            action={renderAction?.(product)}
           />
         </li>
       ))}
