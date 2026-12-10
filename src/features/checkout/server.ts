@@ -6,8 +6,15 @@ export { createCheckoutHandler } from "./api/checkout-handler";
 export { createInMemoryOrderStore } from "./api/in-memory-order-store";
 export { createInMemoryPaymentGateway } from "./api/in-memory-payment-gateway";
 export { createStripePaymentGateway } from "./api/stripe-payment-gateway";
+export { createSupabaseOrderStore } from "./api/supabase-order-store";
+export { createWebhookHandler } from "./api/webhook-handler";
 export { CheckoutRequestSchema } from "./model/checkout";
-export type { Order, OrderStore } from "./model/order-store";
+export { confirmCheckout, type Confirmation } from "./model/confirm-checkout";
+export {
+  type Order,
+  OrderStoreError,
+  type OrderStore,
+} from "./model/order-store";
 export {
   type CheckoutSession,
   InvalidWebhookError,
